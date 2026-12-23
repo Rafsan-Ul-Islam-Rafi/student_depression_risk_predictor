@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Depression Risk Predictor</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+  <!-- Subtle ambient background glow -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[48rem] h-[28rem] rounded-full bg-indigo-600/15 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-[28rem] h-[28rem] rounded-full bg-sky-500/10 blur-3xl"></div>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Header -->
+    <header class="text-center mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-indigo-300 text-xs font-semibold tracking-wide uppercase mb-4">
+        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+        Client-Side ML &bull; 100% Browser-Based
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+        Student Depression Risk Predictor
+      </h1>
+      <p class="mt-3 text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+        Trained on <span class="text-slate-200 font-medium">Student_Depression_Dataset.csv</span>
+        (4,464 student records &bull; <span class="text-emerald-400 font-medium">96.86% test accuracy</span> &bull; <span class="text-sky-400 font-medium">0.9933 ROC-AUC</span>).
+      </p>
+      <div class="mt-4">
+        <button
+          type="button"
+          data-open-modal="aboutDataModal"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          About the Data
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Form Card -->
+    <section class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-2xl shadow-black/40 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-5 mb-6 border-b border-slate-800">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Student Profile Inputs</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Adjust any field below to compute risk in real time.</p>
+        </div>
+        <button
+          type="button"
+          id="resetBtn"
+          class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer"
+        >
+          Reset Defaults
+        </button>
+      </div>
+
+      <form id="predictForm" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <!-- Gender -->
+          <div>
+            <label for="Gender" class="block text-xs font-medium text-slate-300 mb-1.5">Gender</label>
+            <select id="Gender" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+
+          <!-- Age -->
+          <div>
+            <label for="Age" class="block text-xs font-medium text-slate-300 mb-1.5">Age</label>
+            <input type="number" id="Age" min="15" max="40" value="22" required class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Family Background -->
+          <div>
+            <label for="Family_background" class="block text-xs font-medium text-slate-300 mb-1.5">Family Background</label>
+            <select id="Family_background" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Middle class">Middle class</option>
+              <option value="Lower Middle class">Lower Middle class</option>
+              <option value="Rich class">Rich class</option>
+            </select>
+          </div>
+
+          <!-- Relationship Status -->
+          <div>
+            <label for="Relationship_status" class="block text-xs font-medium text-slate-300 mb-1.5">Relationship Status</label>
+            <select id="Relationship_status" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Single">Single</option>
+              <option value="In a Relationship">In a Relationship</option>
+              <option value="Complicated">Complicated</option>
+            </select>
+          </div>
+
+          <!-- Marital Status -->
+          <div>
+            <label for="Marital_status" class="block text-xs font-medium text-slate-300 mb-1.5">Marital Status</label>
+            <select id="Marital_status" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Unmarried">Unmarried</option>
+              <option value="Married">Married</option>
+              <option value="Separated">Separated</option>
+            </select>
+          </div>
+
+          <!-- Living Style -->
+          <div>
+            <label for="Living_style" class="block text-xs font-medium text-slate-300 mb-1.5">Living Style</label>
+            <select id="Living_style" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Bachelor">Bachelor</option>
+              <option value="Family">Family</option>
+            </select>
+          </div>
+
+          <!-- Current Semester -->
+          <div>
+            <label for="Current_semester" class="block text-xs font-medium text-slate-300 mb-1.5">Current Semester</label>
+            <input type="number" id="Current_semester" min="0" max="16" value="5" required class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- CGPA -->
+          <div>
+            <label for="CGPA" class="block text-xs font-medium text-slate-300 mb-1.5">CGPA (0.00 – 4.00)</label>
+            <input type="number" id="CGPA" min="0" max="4" step="0.01" value="3.40" required class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Has Friend Circle? -->
+          <div>
+            <label for="friend_circle" class="block text-xs font-medium text-slate-300 mb-1.5">Has Friend Circle?</label>
+            <select id="friend_circle" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+
+          <!-- Health Condition -->
+          <div>
+            <label for="Health_condition" class="block text-xs font-medium text-slate-300 mb-1.5">Health Condition</label>
+            <select id="Health_condition" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Normal">Normal</option>
+              <option value="Good">Good</option>
+              <option value="Abnormal">Abnormal</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+
+          <!-- Monthly Cost -->
+          <div>
+            <label for="Cost_without_study" class="block text-xs font-medium text-slate-300 mb-1.5">Monthly Cost (excl. study, BDT)</label>
+            <input type="number" id="Cost_without_study" min="0" max="100000" step="100" value="11000" required class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Home Division -->
+          <div>
+            <label for="Home_division" class="block text-xs font-medium text-slate-300 mb-1.5">Home Division</label>
+            <select id="Home_division" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <option value="Dhaka">Dhaka</option>
+              <option value="Chittagong">Chittagong</option>
+              <option value="Rajshahi">Rajshahi</option>
+              <option value="Khulna">Khulna</option>
+              <option value="Sylhet">Sylhet</option>
+              <option value="Rangpur">Rangpur</option>
+              <option value="Barisal">Barisal</option>
+              <option value="Mymensingh">Mymensingh</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition active:scale-[0.99] cursor-pointer"
+        >
+          Predict Depression Risk
+        </button>
+      </form>
+    </section>
+
+    <!-- Results Card -->
+    <section id="resultCard" class="bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl p-5 sm:p-8 shadow-2xl shadow-black/40 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Predicted Risk Probability</p>
+          <div class="flex items-baseline gap-3 mt-1">
+            <span id="probText" class="text-4xl sm:text-5xl font-extrabold text-white">0.0%</span>
+            <span id="logitText" class="text-xs text-slate-400 font-mono">z = 0.00</span>
+          </div>
+        </div>
+        <div id="riskBadge" class="inline-flex items-center self-start sm:self-center gap-2 px-4 py-2 rounded-full text-sm font-bold border">
+          Lower Risk
+        </div>
+      </div>
+
+      <!-- Animated Progress Bar -->
+      <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mb-6">
+        <div id="barFill" class="h-full rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+      </div>
+
+      <!-- Top 5 Contributing Factors -->
+      <div>
+        <h3 class="text-sm font-semibold text-slate-200 mb-3">Top 5 Contributing Factors (by absolute impact)</h3>
+        <ul id="factorsList" class="space-y-2.5"></ul>
+      </div>
+    </section>
+
+    <!-- Educational / Non-Medical Disclaimer Footer -->
+    <footer class="mt-8 text-center px-2">
+      <p class="text-xs text-slate-400 leading-relaxed max-w-2xl mx-auto">
+        <strong class="text-slate-300">Disclaimer:</strong> This application is an educational and prototyping tool powered by a Logistic Regression model trained on a public Kaggle student dataset. It is <strong class="text-slate-300">not</strong> a medical or psychological diagnosis. If you or someone you know is experiencing distress, please seek support from a qualified mental health professional or counselor.
+      </p>
+    </footer>
+
+    <!-- Data Source & Model Info Card -->
+    <section class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-900/70 backdrop-blur-md border border-slate-800 text-center">
+      <h2 class="text-sm font-semibold text-slate-100 mb-1.5">Data Source &amp; Model Info</h2>
+      <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl mx-auto">
+        Trained on the
+        <a
+          href="https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sky-400 hover:text-sky-300 font-medium underline underline-offset-2 transition"
+        >
+          Student Depression Detection Dataset (Kaggle)
+        </a>
+        by <em class="text-slate-300">mkhoirulmustaqim</em> (4,464 student records, 13 features) using a Logistic Regression model (96.86% test accuracy, 0.9933 ROC-AUC).
+      </p>
+      <div class="mt-3">
+        <button
+          type="button"
+          data-open-modal="aboutDataModal"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-300 text-xs font-semibold transition cursor-pointer"
+        >
+          About the Data
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- About the Data Modal -->
+  <div
+    id="aboutDataModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="w-full max-w-lg bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <h2 id="modalTitle" class="text-base sm:text-lg font-bold text-white">About the Data &amp; Model</h2>
+        <button
+          type="button"
+          id="closeModalBtn"
+          aria-label="Close modal"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm text-slate-300 max-h-[75vh] overflow-y-auto">
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="text-lg font-bold text-white">4,464</div>
+            <div class="text-[11px] text-slate-400">Records</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="text-lg font-bold text-emerald-400">96.86%</div>
+            <div class="text-[11px] text-slate-400">Test Accuracy</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="text-lg font-bold text-sky-400">0.9933</div>
+            <div class="text-[11px] text-slate-400">ROC-AUC</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">12 Input Features + 1 Target (13 Total)</h3>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-300">
+            <li class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">Gender &amp; Age</li>
+            <li class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">Family Background</li>
+            <li class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">Relationship &amp; Marital Status</li>
+            <li class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">Living Style &amp; Home Division</li>
+            <li class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">Current Semester &amp; CGPA</li>
+            <li class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">Friend Circle &amp; Health Condition</li>
+            <li class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 sm:col-span-2">Monthly Cost (excl. study, BDT)</li>
+          </ul>
+        </div>
+
+        <p class="text-xs text-slate-400 leading-relaxed">
+          All predictions run locally in your browser using standardized Logistic Regression weights—no user inputs are sent to any external server.
+        </p>
+
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+          <strong>Important Disclaimer:</strong> This tool is strictly for educational and demonstration purposes and does <strong>not</strong> constitute a medical or psychological diagnosis. Please consult a qualified mental health professional if you need support.
+        </div>
+
+        <div class="pt-1 flex items-center justify-between gap-3">
+          <a
+            href="https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-xs font-medium text-sky-400 hover:text-sky-300 underline underline-offset-2"
+          >
+            View Kaggle Dataset &rarr;
+          </a>
+          <button
+            type="button"
+            id="modalDoneBtn"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Exact Logistic Regression model parameters trained on Student_Depression_Dataset.csv
+    const MODEL = {
+      intercept: -0.675729,
+      num_means: {
+        Age: 22.619176,
+        Current_semester: 5.40121,
+        CGPA: 3.412753,
+        Cost_without_study: 11242.978271,
+      },
+      num_stds: {
+        Age: 2.022754,
+        Current_semester: 2.578187,
+        CGPA: 0.385561,
+        Cost_without_study: 6639.400234,
+      },
+      num_weights: {
+        Age: -0.098619,
+        Current_semester: 0.407051,
+        CGPA: -0.723905,
+        Cost_without_study: -0.276285,
+      },
+      cat_weights: {
+        Gender: { Female: -0.221151, Male: -0.338653 },
+        Family_background: {
+          'Lower Middle class': 0.32545,
+          'Middle class': 0.329608,
+          'Rich class': -1.214862,
+        },
+        Relationship_status: {
+          Complicated: -0.421939,
+          'In a Relationship': -2.643357,
+          Single: 2.505491,
+        },
+        Marital_status: {
+          Married: -1.798807,
+          Separated: 0.103016,
+          Unmarried: 1.135986,
+        },
+        Living_style: { Bachelor: -0.255876, Family: -0.303928 },
+        friend_circle: { No: 0.680727, Yes: -1.240532 },
+        Health_condition: {
+          Abnormal: 1.177519,
+          Critical: 9.328604,
+          Good: -6.990467,
+          Normal: -4.075461,
+        },
+        Home_division: {
+          Barisal: -0.474419,
+          Chittagong: 0.064213,
+          Dhaka: -0.097044,
+          Khulna: -0.101677,
+          Mymensingh: 0.012988,
+          Rajshahi: 0.153936,
+          Rangpur: 0.053526,
+          Sylhet: -0.171327,
+        },
+      },
+    };
+
+    const LABELS = {
+      Gender: 'Gender',
+      Age: 'Age',
+      Family_background: 'Family Background',
+      Relationship_status: 'Relationship Status',
+      Marital_status: 'Marital Status',
+      Living_style: 'Living Style',
+      Current_semester: 'Current Semester',
+      CGPA: 'CGPA',
+      friend_circle: 'Friend Circle',
+      Health_condition: 'Health Condition',
+      Cost_without_study: 'Monthly Cost (BDT)',
+      Home_division: 'Home Division',
+    };
+
+    const DEFAULTS = {
+      Gender: 'Male',
+      Age: 22,
+      Family_background: 'Middle class',
+      Relationship_status: 'Single',
+      Marital_status: 'Unmarried',
+      Living_style: 'Bachelor',
+      Current_semester: 5,
+      CGPA: 3.4,
+      friend_circle: 'Yes',
+      Health_condition: 'Normal',
+      Cost_without_study: 11000,
+      Home_division: 'Dhaka',
+    };
+
+    /**
+     * Sigmoid activation function mapping logit z to probability (0, 1).
+     */
+    function sigmoid(z) {
+      return 1 / (1 + Math.exp(-z));
+    }
+
+    /**
+     * Computes prediction using the embedded Logistic Regression weights and updates the UI.
+     */
+    function updatePrediction() {
+      try {
+        let z = MODEL.intercept;
+        const contributions = [];
+
+        // Scaled numerical feature contributions
+        for (const col of Object.keys(MODEL.num_weights)) {
+          const el = document.getElementById(col);
+          const rawVal = parseFloat(el.value);
+          const val = Number.isFinite(rawVal) ? rawVal : MODEL.num_means[col];
+          const scaled = (val - MODEL.num_means[col]) / MODEL.num_stds[col];
+          const impact = scaled * MODEL.num_weights[col];
+          z += impact;
+          contributions.push({
+            name: LABELS[col] || col,
+            value: col === 'CGPA' ? val.toFixed(2) : val,
+            impact,
+          });
+        }
+
+        // Categorical feature weights
+        for (const col of Object.keys(MODEL.cat_weights)) {
+          const el = document.getElementById(col);
+          const val = el.value;
+          const impact = MODEL.cat_weights[col][val] ?? 0;
+          z += impact;
+          contributions.push({
+            name: LABELS[col] || col,
+            value: val,
+            impact,
+          });
+        }
+
+        const prob = sigmoid(z);
+        const pct = prob * 100;
+        const isHighRisk = prob >= 0.5;
+
+        // Update probability and logit
+        document.getElementById('probText').textContent = `${pct.toFixed(1)}%`;
+        document.getElementById('logitText').textContent = `z = ${z >= 0 ? '+' : ''}${z.toFixed(2)}`;
+
+        // Update badge
+        const badge = document.getElementById('riskBadge');
+        if (isHighRisk) {
+          badge.textContent = 'Higher Risk';
+          badge.className =
+            'inline-flex items-center self-start sm:self-center gap-2 px-4 py-2 rounded-full text-sm font-bold border bg-rose-500/15 text-rose-300 border-rose-500/40';
+        } else {
+          badge.textContent = 'Lower Risk';
+          badge.className =
+            'inline-flex items-center self-start sm:self-center gap-2 px-4 py-2 rounded-full text-sm font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+        }
+
+        // Update progress bar
+        const barFill = document.getElementById('barFill');
+        barFill.style.width = `${Math.max(1, Math.min(100, pct)).toFixed(1)}%`;
+        barFill.className = isHighRisk
+          ? 'h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-amber-500 to-rose-500'
+          : 'h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r from-sky-500 to-emerald-500';
+
+        // Sort top 5 contributing factors by absolute impact
+        contributions.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+        const top5 = contributions.slice(0, 5);
+
+        const list = document.getElementById('factorsList');
+        list.innerHTML = top5
+          .map((item) => {
+            const increases = item.impact > 0;
+            const badgeColor = increases
+              ? 'text-rose-300 bg-rose-500/15 border-rose-500/30'
+              : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30';
+            const sign = increases ? '+' : '';
+            const direction = increases ? 'increases risk' : 'reduces risk';
+
+            return `
+              <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-3 rounded-xl bg-slate-950/90 border border-slate-800">
+                <div class="text-sm">
+                  <span class="font-medium text-slate-200">${item.name}:</span>
+                  <span class="text-slate-400 ml-1">${item.value}</span>
+                </div>
+                <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-lg text-xs font-semibold border font-mono ${badgeColor}">
+                  ${sign}${item.impact.toFixed(2)} &bull; ${direction}
+                </span>
+              </li>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        console.error('Prediction error:', err);
+      }
+    }
+
+    // Wire up live updates on form submit and input changes
+    const form = document.getElementById('predictForm');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      updatePrediction();
+    });
+    form.addEventListener('input', updatePrediction);
+    form.addEventListener('change', updatePrediction);
+
+    // Reset button handler
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      for (const [id, val] of Object.entries(DEFAULTS)) {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      }
+      updatePrediction();
+    });
+
+    // About the Data modal logic
+    const modal = document.getElementById('aboutDataModal');
+    const openModal = () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    document.querySelectorAll('[data-open-modal="aboutDataModal"]').forEach((btn) => {
+      btn.addEventListener('click', openModal);
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalDoneBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+    });
+
+    // Run initial prediction on load
+    window.addEventListener('DOMContentLoaded', updatePrediction);
+  </script>
+</body>
+</html>
